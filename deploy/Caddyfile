@@ -23,6 +23,14 @@
 		reverse_proxy notam-tw:8000
 	}
 
+	# identificador de NOTAM (repositorio notam_schedule, ~/notam_schedule no EC2). Tira o prefixo:
+	# o app serve em / e a pagina usa caminhos relativos, por isso /notam -> /notam/.
+	# /notam/web/* e publico (a pagina); /notam/api/* exige o cabecalho X-API-Key
+	redir /notam /notam/
+	handle_path /notam/* {
+		reverse_proxy notam-schedule:8000
+	}
+
 	# todo o resto: motor de calculo
 	reverse_proxy perf:8765
 }
