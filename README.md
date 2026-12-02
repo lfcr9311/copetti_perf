@@ -117,10 +117,12 @@ Decolagem com flap ótimo, CG Standard e MTOW da base; pouso com FULL, A/THR off
 MLW certificado (`perf/landing/dispatch.py`).
 
 ### Malha
-Aba **Malha**: lê a `data/Malha.csv` (aeroporto de partida na coluna C,
-equipamento na coluna Eqp), calcula todas as pistas de cada aeroporto em todas
-as combinações de condições e grava o maior MTOW em colunas novas no fim da
-própria malha (cópia do original em `Malha.csv.bak`).
+Aba **Malha**: lê a `data/malha.xlsx` (ou um .csv; aeroporto de partida na
+coluna `Dept Arp`/`Dep`, equipamento na coluna `Subfleet`/`Eqp`, ex.: `AD  295`),
+calcula todas as pistas de cada aeroporto em todas as combinações de condições e
+grava o maior MTOW em colunas novas no fim da própria malha (cópia do original em
+`malha.xlsx.bak`; no .xlsx a formatação e os filtros são mantidos). Códigos de
+subfrota novos: `EQP_AIRCRAFT` em `app/perf/schedule.py`.
 
 Alerta: também acha o **pior caso** (a combinação em que a melhor pista dá o menor
 MTOW; olha só a temperatura mais quente de cada vento/QNH, já que o MTOW cai com a
@@ -167,7 +169,7 @@ engines/                  motores dos fabricantes
   common/                 DFORRT.DLL, msvcr120.dll (runtime das DLLs Windows)
   loader/                 scaploader.c/.exe (carregador das DLLs de pouso da Embraer) e build.sh
 databases/                bases de desempenho: airbus/ (.pre e sem extensão), embraer/ (.DAT, .pdm), atr/ (.pdf)
-data/                     airports_list.csv, toalign_list.csv, iata_icao.csv, airplanes_*.csv, Malha.csv
+data/                     airports_list.csv, toalign_list.csv, iata_icao.csv, airplanes_*.csv, malha.xlsx
 legacy/                   fonte Fortran original (takeoff_module, INPUT.FOR, OCTOPUS.FOR, ttam.f...) e projeto do Visual Studio
 docs/                     LEIA-ME.md, DOCKER.md, limitation.lis (códigos de limitação)
   manuals/                manuais dos fabricantes (scap.in/IATA, ETM170, ELM170, ELME2, TLAM/TTAM); só local, fora do Git

@@ -235,12 +235,12 @@ aparece a explicação. Isso é uma resposta do cálculo, não um defeito do pro
 
 ## 5. Aba "Malha"
 
-Serve para a planilha de voos (**Malha.csv**). O programa lê, para cada voo, o
+Serve para a planilha de voos (**malha.xlsx**, ou um .csv). O programa lê, para cada voo, o
 aeroporto de partida e o tipo de aeronave, testa **todas as pistas** desse aeroporto e
 escreve na própria planilha o **maior peso possível**, com a pista e as condições.
 
 1. Clique na aba **Malha**, no alto da tela.
-2. Confira o caminho do arquivo (já vem preenchido com a Malha.csv da pasta `fortran/data`).
+2. Confira o caminho do arquivo (já vem preenchido com a malha.xlsx da pasta `fortran/data`).
 3. Ajuste as condições (temperatura, vento, QNH), do mesmo jeito do cálculo normal.
 4. Em **Peso de referência para o alerta**, digite o peso que cada aeronave precisa
    decolar (por exemplo, 61000 no E195-E2). Deixando em branco, o programa usa o peso
@@ -274,7 +274,7 @@ Depois compara com o peso de referência:
   **Margem (kg)**, **Temp Limite (C)** e **Alerta** (OK / ATENCAO / RESTRITO).
 
 O programa **guarda uma cópia** da planilha original antes de escrever, com o nome
-**Malha.csv.bak**, na mesma pasta.
+**malha.xlsx.bak**, na mesma pasta.
 
 ---
 

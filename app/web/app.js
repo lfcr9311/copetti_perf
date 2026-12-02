@@ -1913,8 +1913,15 @@ async function runMalha() {
   const body = { path: $("#malha-path").value, refs: load(STORE.refs, {}), flaps: load(STORE.malhaFlaps, {}), cg: load(STORE.malhaCg, {}), ...malhaForm.spec() };
   if (state.meta.server) {                 // servidor: a malha vai pelo navegador
     const file = $("#malha-file").files[0];
-    if (!file) { alert("Escolha o arquivo da malha (.csv)."); return; }
-    body.csv = await file.text();
+    if (!file) { alert("Escolha o arquivo da malha (.xlsx ou .csv)."); return; }
+    if (/\.xlsx$/i.test(file.name)) {       // binario: vai em base64
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      body.xlsx = btoa(bin);
+    } else {
+      body.csv = await file.text();
+    }
     body.filename = file.name;
   }
   malhaBtn.disabled = true; malhaBtn.textContent = "Calculando…";

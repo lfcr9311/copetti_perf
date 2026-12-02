@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Malha: maior MTOW de decolagem para cada voo de uma malha (Malha.csv).
+"""Malha: maior MTOW de decolagem para cada voo de uma malha (.xlsx ou .csv).
 
-Para cada linha da malha pega o aeroporto de partida (coluna C, IATA) e o
-equipamento (coluna Eqp), calcula a performance em todas as pistas do
+Para cada linha da malha pega o aeroporto de partida (coluna "Dept Arp" ou
+"Dep", IATA) e o equipamento (coluna "Subfleet" ou "Eqp"; prefixo da cia
+como em "AD  295" e ignorado), calcula a performance em todas as pistas do
 aeroporto (airports_list.csv) para as temperaturas pedidas e grava na
-propria Malha.csv o maior MTOW, com a pista, a temperatura, o flap e o
-limitante que deram esse valor. Antes de gravar, guarda uma copia em
-Malha.csv.bak.
+propria malha o maior MTOW, com a pista, a temperatura, o flap e o
+limitante que deram esse valor, em colunas novas no fim. Antes de gravar,
+guarda uma copia do original em <arquivo>.bak. No .xlsx o resto da planilha
+(formatacao, filtros) e mantido.
 
 O calculo e feito uma vez por par (aeroporto, aeronave): as linhas repetidas
 reaproveitam o resultado. O MTOW nunca passa do peso estrutural (POPT 24),
@@ -21,8 +23,8 @@ ATENCAO = atende so em parte das condicoes (com a temperatura limite);
 RESTRITO = nem o melhor caso atende. Margem = pior caso - referencia.
 
 Uso:
-    python -m perf.schedule              # data/Malha.csv, -10 a 45 C
-    python -m perf.schedule caminho/Malha.csv --tmin 0 --tmax 40 --step 5
+    python -m perf.schedule              # data/malha.xlsx, -10 a 45 C
+    python -m perf.schedule caminho/malha.xlsx --tmin 0 --tmax 40 --step 5
 """
 
 import argparse
@@ -37,22 +39,27 @@ from .catalog.aircraft import AIRCRAFT
 from .catalog.airports import align_values, load_airports, load_toalign
 from .paths import DATA_DIR
 from .takeoff import engine as takeoff
+from . import xlsx
 
-DEFAULT_MALHA = DATA_DIR / "Malha.csv"
+DEFAULT_MALHA = DATA_DIR / "malha.xlsx"
 IATA_CSV = DATA_DIR / "iata_icao.csv"
 
-DEP_COLUMN = 2                       # coluna C
+# Nomes aceitos no cabecalho para a partida e o equipamento
+DEP_NAMES = ("Dept Arp", "Dep Arp", "Dep")
+EQP_NAMES = ("Subfleet", "Eqp")
 # Codigo do equipamento na malha -> (aeronave, motor). Motor None = o primeiro
-# da lista em aircraft.py. Edite aqui para novos codigos.
+# da lista em aircraft.py. Edite aqui para novos codigos. O prefixo da cia
+# ("AD  295") e descartado antes de procurar aqui.
 EQP_AIRCRAFT = {
-    # codigos IATA (SSIM)
+    # codigos IATA (SSIM) / subfrotas da malha
     "295": ("E195-E2", None),
     "E95": ("E195", None), "195": ("E195", None),
     "AT7": ("ATR 72-600", None), "AT76": ("ATR 72-600", None),
-    "ATR": ("ATR 72-600", None),
-    "320": ("A320", None), "32N": ("A320", None),
+    "ATR": ("ATR 72-600", None), "AT9": ("ATR 72-600", None),
+    "320": ("A320", None), "32N": ("A320", None), "32A": ("A320", None),
     "321": ("A321neo", None), "32Q": ("A321neo", None),
-    "332": ("A330", None), "330": ("A330", None),
+    "32X": ("A321F", None),             # cargueiro (VCP-MAO etc.)
+    "332": ("A330", None), "330": ("A330", None), "33A": ("A330", None),
     "339": ("A330neo", None),
     # designadores ICAO (e variantes usadas na malha, como A32N)
     "E295": ("E195-E2", None), "E195": ("E195", None),
@@ -66,6 +73,10 @@ NEW_COLUMNS = ["MTOW Max (kg)", "Pista", "Temp (C)", "Flap", "Limitante",
                # alerta: pior caso das condicoes x peso de referencia
                "MTOW Pior Caso (kg)", "Pior Caso", "Peso Ref (kg)",
                "Margem (kg)", "Temp Limite (C)", "Alerta", "Obs"]
+# colunas novas gravadas como numero no .xlsx
+NUMERIC_COLUMNS = {"MTOW Max (kg)", "Temp (C)", "QNH (hPa)",
+                   "MTOW Pior Caso (kg)", "Peso Ref (kg)", "Margem (kg)",
+                   "Temp Limite (C)"}
 ALERT_TEXT = {"OK": "OK", "ATENCAO": "ATENCAO", "RESTRITO": "RESTRITO"}
 
 
@@ -79,8 +90,14 @@ def load_iata(path=IATA_CSV):
                 for r in csv.DictReader(f)}
 
 
+def eqp_code(eqp):
+    """'AD  295' -> '295' (descarta o prefixo da cia)."""
+    parts = eqp.strip().upper().split()
+    return parts[-1] if parts else ""
+
+
 def resolve_aircraft(eqp):
-    entry = EQP_AIRCRAFT.get(eqp.strip().upper())
+    entry = EQP_AIRCRAFT.get(eqp_code(eqp))
     if entry is None:
         raise MalhaError(f"Equipamento '{eqp}' sem aeronave em EQP_AIRCRAFT")
     name, engine = entry
@@ -92,15 +109,37 @@ def resolve_aircraft(eqp):
 
 # ------------------------------------------------------------- arquivo
 
+def is_xlsx(path):
+    return Path(path).suffix.lower() in (".xlsx", ".xlsm")
+
+
+def find_column(row, names):
+    cells = [c.strip() for c in row]
+    for name in names:
+        if name in cells:
+            return cells.index(name)
+    return None
+
+
 def read_malha(path):
-    with open(path, encoding="utf-8-sig", newline="") as f:
-        rows = list(csv.reader(f))
+    """Devolve (linhas, indice do cabecalho, coluna da partida, coluna do
+    equipamento)."""
+    if is_xlsx(path):
+        try:
+            rows = xlsx.read_rows(path)
+        except (xlsx.XlsxError, KeyError, ValueError) as e:
+            raise MalhaError(f"Nao consegui ler o .xlsx: {e}")
+        except Exception as e:          # zip corrompido, XML invalido
+            raise MalhaError(f"Arquivo .xlsx invalido: {e}")
+    else:
+        with open(path, encoding="utf-8-sig", newline="") as f:
+            rows = list(csv.reader(f))
     for i, row in enumerate(rows):
-        if "Eqp" in row and len(row) > DEP_COLUMN and \
-                row[DEP_COLUMN].strip() == "Dep":
-            return rows, i
-    raise MalhaError("Nao achei o cabecalho da malha (linha com 'Dep' na "
-                     "coluna C e 'Eqp')")
+        dep, eqp = find_column(row, DEP_NAMES), find_column(row, EQP_NAMES)
+        if dep is not None and eqp is not None:
+            return rows, i, dep, eqp
+    raise MalhaError("Nao achei o cabecalho da malha (linha com "
+                     f"{' / '.join(DEP_NAMES)} e {' / '.join(EQP_NAMES)})")
 
 
 def base_width(header):
@@ -113,23 +152,47 @@ def base_width(header):
     return len(names)
 
 
-def is_flight(row, eqp_col):
-    dep = row[DEP_COLUMN].strip() if len(row) > DEP_COLUMN else ""
+def is_flight(row, dep_col, eqp_col):
+    dep = row[dep_col].strip() if len(row) > dep_col else ""
     return len(dep) == 3 and dep.isalpha() and len(row) > eqp_col \
         and row[eqp_col].strip() != ""
 
 
-def write_malha(path, rows, header_index, width, results):
+def flight_key(row, dep_col, eqp_col):
+    return row[dep_col].strip().upper(), row[eqp_col].strip()
+
+
+def as_number(text):
+    try:
+        x = float(text)
+    except ValueError:
+        return text
+    return int(x) if x.is_integer() else x
+
+
+def write_malha(path, rows, header_index, dep_col, eqp_col, width, results):
     """Reescreve a malha com as colunas novas (copia em .bak antes)."""
     shutil.copy2(path, path.with_name(path.name + ".bak"))
-    eqp_col = rows[header_index].index("Eqp")
+    if is_xlsx(path):
+        numeric = [name in NUMERIC_COLUMNS for name in NEW_COLUMNS]
+        cells = {header_index: NEW_COLUMNS}
+        for i, row in enumerate(rows):
+            if i > header_index and is_flight(row, dep_col, eqp_col):
+                cells[i] = [as_number(v) if num and v else v for v, num in
+                            zip(results[flight_key(row, dep_col, eqp_col)],
+                                numeric)]
+        try:
+            xlsx.write_columns(path, path, width, cells)
+        except xlsx.XlsxError as e:
+            raise MalhaError(str(e))
+        return
     out = []
     for i, row in enumerate(rows):
         if i == header_index:
             out.append(row[:width] + NEW_COLUMNS)
-        elif i > header_index and is_flight(row, eqp_col):
-            key = (row[DEP_COLUMN].strip().upper(), row[eqp_col].strip())
-            out.append((row + [""] * width)[:width] + results[key])
+        elif i > header_index and is_flight(row, dep_col, eqp_col):
+            out.append((row + [""] * width)[:width]
+                       + results[flight_key(row, dep_col, eqp_col)])
         else:
             out.append(row)
     with open(path, "w", encoding="utf-8", newline="") as f:
@@ -314,16 +377,15 @@ def process(path=DEFAULT_MALHA, cases=None, workers=None, on_progress=None,
     path = Path(path)
     cases = cases or [(t, takeoff.CALM) for t in range(-10, 46)]
     workers = workers or takeoff.default_workers()
-    rows, header_index = read_malha(path)
+    rows, header_index, dep_col, eqp_col = read_malha(path)
     log(f"{len(cases)} combinacao(oes) de temperatura/vento/QNH por pista")
     header = rows[header_index]
-    eqp_col = header.index("Eqp")
     width = base_width(header)
 
     keys = []
     for row in rows[header_index + 1:]:
-        if is_flight(row, eqp_col):
-            key = (row[DEP_COLUMN].strip().upper(), row[eqp_col].strip())
+        if is_flight(row, dep_col, eqp_col):
+            key = flight_key(row, dep_col, eqp_col)
             if key not in keys:
                 keys.append(key)
     if not keys:
@@ -412,7 +474,7 @@ def process(path=DEFAULT_MALHA, cases=None, workers=None, on_progress=None,
             info["obs"]]
         summary.append(info)
 
-    write_malha(path, rows, header_index, width, results)
+    write_malha(path, rows, header_index, dep_col, eqp_col, width, results)
     log(f"Gravado em {path} (copia do original em {path.name}.bak)")
     return summary
 

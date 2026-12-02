@@ -11,6 +11,8 @@ calculo usa a sua pasta de trabalho).
 """
 
 import argparse
+import base64
+import binascii
 import csv
 import dataclasses
 import hmac
@@ -573,16 +575,30 @@ def save_csv(rows, planes, runways, cases):
 
 def uploaded_malha(body):
     """Modo servidor: grava a malha enviada pelo navegador numa pasta
-    propria e devolve o caminho. Nunca le caminhos da maquina."""
-    text = body.get("csv")
-    if not isinstance(text, str) or not text.strip():
-        raise BadRequest("Escolha o arquivo da malha (.csv)")
+    propria e devolve o caminho. Nunca le caminhos da maquina. O .xlsx vem
+    em base64 (campo xlsx); o .csv vem como texto (campo csv)."""
+    data, text = body.get("xlsx"), body.get("csv")
+    if isinstance(data, str) and data.strip():
+        try:
+            data = base64.b64decode(data, validate=True)
+        except (ValueError, binascii.Error):
+            raise BadRequest("Arquivo .xlsx da malha corrompido no envio")
+        if not data.startswith(b"PK"):
+            raise BadRequest("O arquivo enviado não é um .xlsx válido")
+        suffix = ".xlsx"
+    elif isinstance(text, str) and text.strip():
+        suffix = ".csv"
+    else:
+        raise BadRequest("Escolha o arquivo da malha (.xlsx ou .csv)")
     stem = re.sub(r"[^\w.-]+", "_", Path(str(body.get("filename") or
-                                            "Malha.csv")).stem)[:60] or "Malha"
+                                            "malha")).stem)[:60] or "malha"
     folder = RESULTS_DIR / "malhas" / time.strftime("%Y%m%d-%H%M%S")
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"{stem}.csv"
-    path.write_text(text, encoding="utf-8")
+    path = folder / f"{stem}{suffix}"
+    if suffix == ".xlsx":
+        path.write_bytes(data)
+    else:
+        path.write_text(text, encoding="utf-8")
     return path
 
 
@@ -637,7 +653,7 @@ def malha_job(body):
         job["path"] = str(path)
         download = None
         if SERVER_MODE:                 # copia para results/ (download)
-            download = f"{path.stem}_calculada_{path.parent.name}.csv"
+            download = f"{path.stem}_calculada_{path.parent.name}{path.suffix}"
             shutil.copy2(path, RESULTS_DIR / download)
         return {"path": path.name if SERVER_MODE else str(path),
                 "download": download, "rows": rows, "cases": len(cases),

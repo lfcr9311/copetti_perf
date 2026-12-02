@@ -886,7 +886,7 @@ class ConditionsPanel:
 
 
 class MalhaDialog:
-    """Janela da malha: le a coluna C (partida) do Malha.csv, calcula o maior
+    """Janela da malha: le a partida de cada voo da malha (.xlsx/.csv), calcula o maior
     MTOW de cada aeroporto/aeronave e grava na propria malha."""
 
     def __init__(self, app):
@@ -984,7 +984,8 @@ class MalhaDialog:
         path = filedialog.askopenfilename(
             parent=self.win, title="Escolher malha",
             initialdir=str(Path(self.file_var.get()).parent),
-            filetypes=[("CSV", "*.csv"), ("Todos", "*")])
+            filetypes=[("Malha", "*.xlsx *.csv"), ("Excel", "*.xlsx"),
+                       ("CSV", "*.csv"), ("Todos", "*")])
         if path:
             self.file_var.set(path)
 
