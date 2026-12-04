@@ -28,6 +28,9 @@ services:
     # Rotas em deploy/Caddyfile: /map vai para o mapa (~/mega_map), o resto para o perf
     environment:
       PERF_DOMAIN: ${PERF_DOMAIN:-:80}
+      # usuario e senha da pagina inicial: gere com "bash deploy/senha_inicio.sh"
+      INICIO_USUARIO: ${INICIO_USUARIO:?defina INICIO_USUARIO no .env (bash deploy/senha_inicio.sh)}
+      INICIO_SENHA_HASH: ${INICIO_SENHA_HASH:?defina INICIO_SENHA_HASH no .env (bash deploy/senha_inicio.sh)}
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - ./deploy/landing:/srv/landing:ro

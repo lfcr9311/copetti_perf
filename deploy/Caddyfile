@@ -3,8 +3,13 @@
 {$PERF_DOMAIN} {
 	# pagina inicial com os links de todas as ferramentas (deploy/landing). So o "/"
 	# exato: o resto continua indo para cada ferramenta
+	# pede usuario e senha (INICIO_USUARIO e INICIO_SENHA_HASH no .env; gere com
+	# bash deploy/senha_inicio.sh). Vale so para esta pagina
 	@inicio path /
 	handle @inicio {
+		basic_auth {
+			{$INICIO_USUARIO} {$INICIO_SENHA_HASH}
+		}
 		root * /srv/landing
 		file_server
 	}
