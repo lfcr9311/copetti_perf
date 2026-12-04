@@ -52,6 +52,14 @@
 		reverse_proxy notam-schedule:8000
 	}
 
+	# malha x NOTAM x pista molhada (repositorio projeto_malha_lpp, ~/projeto_malha_lpp no EC2).
+	# Tira o prefixo: /malha/health -> /health, /malha/api/malha/relatorio -> /api/malha/relatorio.
+	# /malha/health e publico; /malha/api/* exige o cabecalho X-API-Key (se API_KEY estiver no .env)
+	redir /malha /malha/
+	handle_path /malha/* {
+		reverse_proxy malha-lpp:3000
+	}
+
 	# todo o resto: motor de calculo
 	reverse_proxy perf:8765
 }
