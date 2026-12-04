@@ -23,6 +23,7 @@ cd "$DIR"
 [ -f .env ] || falha "Falta o $DIR/.env (senha). Rode antes: sudo bash deploy/migrar_docker.sh"
 
 passo "Baixando a $BRANCH do GitHub"
+ANTES=$(git rev-parse HEAD)
 git fetch --quiet origin "$BRANCH"
 git reset --quiet --hard "origin/$BRANCH"
 git log -1 --format='    commit %h: %s (%an, %ar)'
@@ -30,6 +31,13 @@ git log -1 --format='    commit %h: %s (%an, %ar)'
 passo "Reconstruindo e reiniciando o container"
 docker compose up -d --build --remove-orphans
 docker image prune -f >/dev/null
+
+# o Caddyfile e montado como arquivo: o git reset troca o arquivo e o Caddy
+# continua lendo o antigo ate reiniciar
+if ! git diff --quiet "$ANTES" HEAD -- deploy/Caddyfile; then
+    passo "Caddyfile mudou: reiniciando o Caddy"
+    docker compose restart caddy
+fi
 
 passo "Conferindo se o programa responde"
 for _ in $(seq 1 60); do

@@ -1,6 +1,22 @@
 # Caddy da porta 80/443 (servico "caddy" do docker-compose.yml).
 # PERF_DOMAIN vazio = so http na porta 80; com dominio, HTTPS automatico.
 {$PERF_DOMAIN} {
+	# pagina inicial com os links de todas as ferramentas (deploy/landing). So o "/"
+	# exato: o resto continua indo para cada ferramenta
+	@inicio path /
+	handle @inicio {
+		root * /srv/landing
+		file_server
+	}
+
+	# tela do motor de calculo, que antes ficava em "/". Os arquivos e a API dele
+	# (/app.js, /style.css, /api/...) continuam no "resto" la embaixo
+	redir /perf /perf/
+	handle /perf/ {
+		rewrite * /
+		reverse_proxy perf:8765
+	}
+
 	# mapa / planejador FMS (repositorio mega_map, ~/mega_map no EC2). O container
 	# fmsnav entra na rede deste compose e ja responde em /map, sem tirar o prefixo.
 	# So /map e /map/...: /mapa, /maps etc. continuam no motor

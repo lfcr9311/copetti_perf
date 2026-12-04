@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ferramentas de Operações</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b82f6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #0a0f1c;
+      --panel: #111827;
+      --panel-hover: #162033;
+      --border: #1f2a3d;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { margin: 0; min-height: 100%; }
+
+    body {
+      background:
+        radial-gradient(1200px 600px at 15% -10%, rgba(59, 130, 246, 0.14), transparent 60%),
+        radial-gradient(900px 500px at 110% 10%, rgba(34, 211, 238, 0.08), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.5;
+    }
+
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 72px 24px 48px;
+    }
+
+    header { margin-bottom: 40px; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 10px 0 8px;
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .lead { margin: 0; max-width: 620px; color: var(--muted); font-size: 16px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--panel);
+      color: inherit;
+      text-decoration: none;
+      transition: border-color 0.15s, background 0.15s, transform 0.15s;
+    }
+
+    .card:hover, .card:focus-visible {
+      border-color: var(--cor);
+      background: var(--panel-hover);
+      transform: translateY(-2px);
+      outline: none;
+    }
+
+    .card-top { display: flex; align-items: center; gap: 14px; }
+
+    .icon {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      background: color-mix(in srgb, var(--cor) 16%, transparent);
+      color: var(--cor);
+    }
+
+    .icon svg { width: 22px; height: 22px; }
+
+    .card h2 { margin: 0; font-size: 17px; font-weight: 650; }
+
+    .path {
+      color: var(--muted);
+      font-family: ui-monospace, "JetBrains Mono", Menlo, monospace;
+      font-size: 12px;
+    }
+
+    .card p { margin: 0; color: var(--muted); font-size: 14px; flex: 1; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .tag {
+      padding: 2px 8px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .open {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--cor);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .open svg { width: 16px; height: 16px; transition: transform 0.15s; }
+
+    .card:hover .open svg { transform: translateX(3px); }
+
+    footer {
+      margin-top: 48px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 520px) {
+      main { padding-top: 40px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="eyebrow">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+        Operações
+      </span>
+      <h1>Ferramentas de Operações</h1>
+      <p class="lead">Escolha a ferramenta. Todas rodam neste mesmo servidor.</p>
+    </header>
+
+    <nav class="grid" aria-label="Ferramentas">
+      <a class="card" href="/map/" style="--cor: #22d3ee">
+        <div class="card-top">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg></span>
+          <div><h2>Mega Map</h2><span class="path">/map</span></div>
+        </div>
+        <p>NOTAMs, áreas e voos RPL no mapa. Planejador de rotas e rota manual com SID/STAR, desviando das áreas de NOTAM e das áreas manuais.</p>
+        <div class="tags"><span class="tag">NOTAM</span><span class="tag">RPL</span><span class="tag">Rotas</span></div>
+        <span class="open">Abrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+      </a>
+
+      <a class="card" href="/perf/" style="--cor: #4ade80">
+        <div class="card-top">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22h20"/><path d="M6.36 17.4 4 17l-2-4 1.1-.55a2 2 0 0 1 1.8 0l.17.1a2 2 0 0 0 1.8 0L8 12 5 6l.9-.45a2 2 0 0 1 2.09.2l4.02 3a2 2 0 0 0 2.1.2l4.19-2.06a2.41 2.41 0 0 1 1.73-.17L21 7a1.4 1.4 0 0 1 .87 1.99l-.38.76c-.23.46-.6.84-1.07 1.08L7.58 17.2a2 2 0 0 1-1.22.18Z"/></svg></span>
+          <div><h2>Performance de Decolagem e Pouso</h2><span class="path">/perf</span></div>
+        </div>
+        <p>MTOW por pista para a frota e peso máximo de pouso de despacho, com os motores de cálculo dos fabricantes.</p>
+        <div class="tags"><span class="tag">Airbus</span><span class="tag">ATR</span><span class="tag">Embraer</span><span class="tag">Pede senha</span></div>
+        <span class="open">Abrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+      </a>
+
+      <a class="card" href="/notam/" style="--cor: #f472b6">
+        <div class="card-top">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></svg></span>
+          <div><h2>Identificador de NOTAM</h2><span class="path">/notam</span></div>
+        </div>
+        <p>Monitora os NOTAMs dos aeroportos (AISWEB e FAA) e cruza com a malha de voos para mostrar os voos impactados.</p>
+        <div class="tags"><span class="tag">NOTAM</span><span class="tag">Malha</span></div>
+        <span class="open">Abrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+      </a>
+
+      <a class="card" href="/rpl/" style="--cor: #fb923c">
+        <div class="card-top">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8"/><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="m8 17 4-4 4 4"/></svg></span>
+          <div><h2>Importador RPL</h2><span class="path">/rpl</span></div>
+        </div>
+        <p>Upload do CSV de RPL para o armazenamento (S3) que alimenta as outras ferramentas.</p>
+        <div class="tags"><span class="tag">RPL</span><span class="tag">Upload</span></div>
+        <span class="open">Abrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+      </a>
+
+      <a class="card" href="/weather/" style="--cor: #a78bfa">
+        <div class="card-top">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/></svg></span>
+          <div><h2>NOTAM TW · Previsão</h2><span class="path">/weather</span></div>
+        </div>
+        <p>Temperatura, intensidade de chuva e probabilidade de precipitação hora a hora (Tomorrow.io) para a malha de voos.</p>
+        <div class="tags"><span class="tag">Meteorologia</span><span class="tag">Prova de conceito</span></div>
+        <span class="open">Abrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+      </a>
+    </nav>
+
+    <footer>Para acrescentar uma ferramenta, edite deploy/landing/index.html no repositório copetti_perf.</footer>
+  </main>
+</body>
+</html>

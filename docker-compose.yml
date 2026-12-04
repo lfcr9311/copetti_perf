@@ -30,6 +30,7 @@ services:
       PERF_DOMAIN: ${PERF_DOMAIN:-:80}
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./deploy/landing:/srv/landing:ro
       - caddy_data:/data
 
 volumes:
