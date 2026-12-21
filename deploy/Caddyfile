@@ -60,6 +60,19 @@
 		reverse_proxy malha-lpp:3000
 	}
 
+	# custo de operacao (repositorio custo_operacao, ~/custo_operacao no EC2). Tira o prefixo:
+	# o app serve em / e o frontend usa caminhos relativos, por isso /custo -> /custo/.
+	# Tem tarifas de fornecedores: pede o mesmo usuario e senha da pagina inicial.
+	# So /custo/api/health e publico (conferencia do deploy)
+	redir /custo /custo/
+	handle_path /custo/* {
+		@protegido not path /api/health
+		basic_auth @protegido {
+			{$INICIO_USUARIO} {$INICIO_SENHA_HASH}
+		}
+		reverse_proxy custo-operacao:8000
+	}
+
 	# todo o resto: motor de calculo
 	reverse_proxy perf:8765
 }
