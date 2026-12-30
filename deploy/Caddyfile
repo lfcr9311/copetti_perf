@@ -73,6 +73,15 @@
 		reverse_proxy custo-operacao:8000
 	}
 
+	# climatologia de aerodromos (repositorio aerodrome_status, ~/aerodrome_status no EC2).
+	# Tira o prefixo: o Caddy do site (container aerodrome-web, na rede deste compose)
+	# serve em / e repassa /api para a API. O site e compilado com BASE_PATH=/aerodromos/,
+	# por isso /aerodromos -> /aerodromos/. Login proprio (usuario admin do aerodrome_status)
+	redir /aerodromos /aerodromos/
+	handle_path /aerodromos/* {
+		reverse_proxy aerodrome-web:80
+	}
+
 	# todo o resto: motor de calculo
 	reverse_proxy perf:8765
 }
